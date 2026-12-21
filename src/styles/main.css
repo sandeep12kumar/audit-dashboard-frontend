@@ -55,12 +55,13 @@ button, input, select { font: inherit; color: inherit; }
 .na { color: var(--muted); opacity: 0.8; }
 
 /* ---------- layout ---------- */
-.layout { display: flex; min-height: 100%; }
+/* The page is exactly one screen tall: only the table data scrolls. */
+.layout { display: flex; height: 100vh; overflow: hidden; }
 .sidebar {
   width: 220px; flex-shrink: 0;
   background: var(--card); border-right: 1px solid var(--border);
   display: flex; flex-direction: column; padding: 24px 14px;
-  position: sticky; top: 0; height: 100vh;
+  height: 100%; overflow-y: auto;
 }
 /* Company logo. The plate is white so the logo stays readable in dark mode. */
 .logo-plate { background: transparent; border-radius: 14px; padding: 4px 6px; }
@@ -83,7 +84,8 @@ button, input, select { font: inherit; color: inherit; }
 .nav-item.active { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(16, 53, 245, 0.25); }
 .sidebar-foot { margin-top: auto; font-size: 12px; padding: 0 10px; }
 
-.main { flex: 1; min-width: 0; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 22px; }
+.main { flex: 1; min-width: 0; min-height: 0; padding: 20px 32px 24px; display: flex; flex-direction: column; gap: 16px; }
+.main > * { flex-shrink: 0; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .topbar h1 { margin: 0; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
 .topbar-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
@@ -117,7 +119,7 @@ button, input, select { font: inherit; color: inherit; }
 .link { background: none; border: 0; color: var(--primary); cursor: pointer; padding: 0; font-weight: 500; }
 
 /* ---------- filters ---------- */
-.filters { padding: 24px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.filters { padding: 18px 20px; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .search { flex: 1 1 320px; min-width: 260px; }
 .date-field { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 .filter-actions { display: flex; align-items: center; gap: 14px; flex-basis: 100%; flex-wrap: wrap; }
@@ -131,13 +133,13 @@ button, input, select { font: inherit; color: inherit; }
 }
 .picker-menu .input { width: 100%; height: 40px; }
 .picker-actions { display: flex; gap: 16px; padding: 10px 4px; }
-.picker-list { max-height: 340px; overflow: auto; }
+.picker-list { max-height: min(340px, calc(100vh - 400px)); min-height: 120px; overflow: auto; }
 .picker-item { display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 8px; cursor: pointer; }
 .picker-item:hover { background: var(--row-hover); }
 
 /* ---------- table ---------- */
-.table-card { overflow: hidden; }
-.table-scroll { overflow: auto; max-height: calc(100vh - 330px); min-height: 240px; }
+.main > .table-card { flex: 1 1 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.table-scroll { flex: 1; min-height: 0; overflow: auto; }
 .table { width: 100%; border-collapse: collapse; }
 .table th {
   position: sticky; top: 0; z-index: 2;
@@ -185,7 +187,7 @@ button, input, select { font: inherit; color: inherit; }
 .doc-group-label { min-width: 64px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 
 /* ---------- pager ---------- */
-.pager { display: flex; align-items: center; gap: 20px; padding: 14px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.pager { flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 10px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 .pager-btns { display: flex; gap: 8px; margin-left: auto; }
 
 /* ---------- login ---------- */
@@ -199,6 +201,13 @@ button, input, select { font: inherit; color: inherit; }
 .toasts { position: fixed; right: 24px; bottom: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 50; }
 .toast { padding: 12px 18px; border-radius: 12px; background: var(--text); color: var(--card); box-shadow: var(--shadow); max-width: 420px; }
 .toast-error { background: var(--red-fg); color: #fff; }
+
+/* Phones and very short windows: too little room for a fixed layout, so the page scrolls. */
+@media (max-width: 900px), (max-height: 560px) {
+  .layout { height: auto; min-height: 100vh; overflow: visible; }
+  .main > .table-card { flex: none; }
+  .table-scroll { max-height: 75vh; }
+}
 
 @media (max-width: 900px) {
   .layout { flex-direction: column; }
