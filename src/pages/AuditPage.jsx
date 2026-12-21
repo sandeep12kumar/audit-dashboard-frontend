@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api';
 import ColumnPicker from '../components/ColumnPicker';
 import { Cell, DocButton } from '../components/Cells';
@@ -32,7 +32,7 @@ export default function AuditPage({ kind }) {
   const [error, setError] = useState('');
   const [exporting, setExporting] = useState(false);
 
-  const search = useDebounced(filters.search, 350);
+  const search = useDebounced(filters.search.trim(), 300);
 
   // Load columns + filter options.
   useEffect(() => {
@@ -55,24 +55,24 @@ export default function AuditPage({ kind }) {
     localStorage.setItem(storageKey, JSON.stringify(keys));
   };
 
-  const queryParams = useMemo(() => {
-    const { search: _s, ...rest } = filters;
-    return { ...rest, search, sort: sort.key, dir: sort.dir };
-  }, [filters, search, sort]);
+  // Built from the settled search text, so typing does not send a request per key.
+  const { search: _typing, ...otherFilters } = filters;
+  const queryKey = JSON.stringify({ ...otherFilters, search, sort: sort.key, dir: sort.dir, columns: visible.join(',') });
+  const queryParams = useMemo(() => JSON.parse(queryKey), [queryKey]);
 
-  const load = useCallback(async () => {
-    if (!meta) return;
+  // A newer request cancels the older one, so late replies never replace fresh results.
+  useEffect(() => {
+    if (!meta) return undefined;
+    const controller = new AbortController();
     setLoading(true); setError('');
-    try {
-      setData(await api.list(kind, { ...queryParams, page, pageSize }));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
+    api.list(kind, { ...queryParams, page, pageSize }, controller.signal)
+      .then((result) => { setData(result); setLoading(false); })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setError(err.message); setLoading(false);
+      });
+    return () => controller.abort();
   }, [kind, meta, queryParams, page, pageSize]);
-
-  useEffect(() => { load(); }, [load]);
 
   const setFilter = (key, value) => { setFilters((f) => ({ ...f, [key]: value })); setPage(1); };
 
@@ -84,7 +84,7 @@ export default function AuditPage({ kind }) {
   const doExport = async () => {
     setExporting(true);
     try {
-      await api.exportCsv(kind, { ...queryParams, columns: visible.join(',') });
+      await api.exportCsv(kind, { ...queryParams, search: filters.search.trim() });
     } catch (err) {
       toast(err.message, 'error');
     } finally {
@@ -153,7 +153,7 @@ export default function AuditPage({ kind }) {
                   {columns.map((c) => <td key={c.key}><Cell column={c} row={row} /></td>)}
                   <td className="docs-cell">
                     {kind === 'kyc'
-                      ? <DocButton label="eSign PDF" signed={/sign|complete/i.test(row.esign_status || '')} fetcher={() => api.kycEsign(row._id)} />
+                      ? <DocButton label="eSign PDF" signed fetcher={() => api.kycEsign(row._id)} />
                       : <RekycDocs row={row} meta={meta} />}
                   </td>
                 </tr>

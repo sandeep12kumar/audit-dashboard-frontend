@@ -186,6 +186,12 @@ button, input, select { font: inherit; color: inherit; }
 .doc-group { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
 .doc-group-label { min-width: 64px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; }
 
+/* ---------- document opened from a CSV link ---------- */
+.doc-page { height: 100vh; display: flex; flex-direction: column; }
+.doc-page-bar { display: flex; justify-content: space-between; gap: 16px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--border); }
+.doc-page iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+.doc-page .error-box { margin: 20px; }
+
 /* ---------- pager ---------- */
 .pager { flex-shrink: 0; display: flex; align-items: center; gap: 20px; padding: 10px 20px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 .pager-btns { display: flex; gap: 8px; margin-left: auto; }
